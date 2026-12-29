@@ -1,0 +1,9 @@
+{
+  "name": "Rota da Serra",
+  "short_name": "Rota Serra",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101619",
+  "theme_color": "#101619",
+  "description": "Travessia noturna em terreno procedural com áudio local sem bloqueio."
+}

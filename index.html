@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROTA DA SERRA — v9.3 (Bike Rig + Missões)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="menu-open">
+  <div id="startScreen">
+    <div class="startTop">
+      <div class="kicker">Expedição Atmosférica · Serra</div>
+      <h1>Rota da Serra</h1>
+      <p>Gire a câmera ao fundo para observar o explorador. Escolha sua versão e inicie a travessia pelos faróis da cordilheira.</p>
+    </div>
+    <div class="startBottom">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="selLabel" style="margin:0;">Menu · Expedição</span>
+        <button id="btnToggleMenuCompact" class="closeBtn" type="button">Retrair</button>
+      </div>
+      <div class="startBody">
+      <span class="selLabel">Selecione o Explorador</span>
+      <div class="genderGrid">
+        <button id="optMale" class="genderBtn selected" type="button">
+          <strong>Masculino</strong>
+          <span>Silhueta de trilha</span>
+        </button>
+        <button id="optFemale" class="genderBtn" type="button">
+          <strong>Feminino</strong>
+          <span>Rabo de cavalo</span>
+        </button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div>
+          <span class="selLabel" style="margin-bottom:6px;">Jaqueta</span>
+          <div id="jacketSwatches" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div>
+          <span class="selLabel" style="margin-bottom:6px;">Cabelo</span>
+          <div id="hairSwatches" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <span class="selLabel" style="margin-bottom:6px;">Acessório</span>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button class="qBtn accBtn" data-acc="none" type="button">Nenhum</button>
+          <button class="qBtn accBtn" data-acc="glasses" type="button">Óculos</button>
+          <button class="qBtn accBtn" data-acc="hat" type="button">Chapéu</button>
+        </div>
+      </div>
+      </div>
+      <button id="btnStartGame" type="button">Iniciar Expedição</button>
+    </div>
+  </div>
+
+  <div id="lookZone"></div>
+
+  <div id="hud">
+    <div class="telemetry">
+      <div class="metric"><label>Faróis</label><span id="towerCount">0</span></div>
+      <div class="metric"><label>Energia</label><span id="energyVal" class="cyan">0</span></div>
+      <div class="metric"><label>Distância</label><span id="distVal">0 m</span></div>
+      <div class="metric"><label>Setor</label><span id="biomeTag" class="editorial">Serra Verde</span></div>
+    </div>
+    <div id="topActions" style="position:relative;">
+      <button id="btnOptionsDrawer" class="cmdBtn" type="button">Opções ▾</button>
+      <div id="optionsDrawer" style="display:none;position:absolute;top:110%;right:0;flex-direction:column;gap:5px;background:rgba(12,17,20,0.92);border:1px solid var(--line);border-radius:6px;padding:6px;backdrop-filter:blur(12px);min-width:142px;z-index:25;">
+        <button id="btnMenu" class="cmdBtn" style="text-align:left;">Personagem</button>
+        <button id="btnMissions" class="cmdBtn" style="text-align:left;">Missões</button>
+        <button id="btnUpgrade" class="cmdBtn" style="text-align:left;">Oficina</button>
+        <button id="btnRadio" class="cmdBtn" style="text-align:left;">Rádio Lo-Fi</button>
+        <button id="btnEq" class="cmdBtn" style="text-align:left;">Equalizador</button>
+        <button id="btnMusic" class="cmdBtn" style="text-align:left;">Música: ON</button>
+        <button id="btnAudio" class="cmdBtn" style="text-align:left;">Som: ON</button>
+        <button id="btnReset" class="cmdBtn" style="text-align:left;">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="beaconTag">Sinal do Farol · Turbo +38%</div>
+  <div id="compass"><span id="compassArrow">▲</span><span id="compassText">Buscando sinal...</span></div>
+  <div id="toast"></div>
+
+  <div id="joyBase"><div id="joyKnob"></div></div>
+
+  <div id="actions">
+    <button id="btnInteract" class="actBtn">ATIVAR</button>
+    <button id="btnVehicle" class="actBtn">VEÍCULO</button>
+    <button id="btnGlide" class="actBtn">PLANAR</button>
+    <button id="btnJump" class="actBtn">PULAR</button>
+  </div>
+
+    <div id="radioModal" style="position:fixed;inset:0;background:rgba(8,12,14,0.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:35;padding:16px;">
+    <div class="shopCard">
+      <div class="shopHeader">
+        <h3>Rádio Lo-Fi · Sem Copyright</h3>
+        <button id="closeRadio" class="closeBtn" type="button">Fechar</button>
+      </div>
+      <div class="shopSub">Estações Lo-Fi com síntese de bateria/ Rhodes/baixo/vinil + fallback procedural offline (zero copyright).</div>
+      <div id="radioStationList"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="btnRadioPrev" class="qBtn" type="button">◀ Anterior</button>
+        <button id="btnRadioNext" class="qBtn" type="button">Próxima ▶</button>
+      </div>
+      <div id="radioNowPlaying" style="margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--cyan);"></div>
+    </div>
+  </div>
+
+  <div id="eqModal" style="position:fixed;inset:0;background:rgba(8,12,14,0.74);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:34;padding:16px;">
+    <div class="shopCard">
+      <div class="shopHeader">
+        <h3>Equalizador de Áudio</h3>
+        <button id="closeEq" class="closeBtn" type="button">Fechar</button>
+      </div>
+      <div class="shopSub">Ajuste os volumes separadamente. O som de veículos foi suavizado para evitar zumbido contínuo.</div>
+      <div class="upgRow" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>Geral (Master)</strong><span id="eqMasterVal">75%</span></div>
+        <input id="eqMaster" type="range" min="0" max="100" value="75" />
+      </div>
+      <div class="upgRow" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>Sons (Passos, Vento, Faróis)</strong><span id="eqSfxVal">75%</span></div>
+        <input id="eqSfx" type="range" min="0" max="100" value="75" />
+      </div>
+      <div class="upgRow" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>Música de Fundo</strong><span id="eqMusicVal">65%</span></div>
+        <input id="eqMusic" type="range" min="0" max="100" value="65" />
+      </div>
+      <div class="upgRow" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>Veículos (Motor / Rolagem)</strong><span id="eqVehicleVal">22%</span></div>
+        <input id="eqVehicle" type="range" min="0" max="100" value="22" />
+      </div>
+    </div>
+  </div>
+
+  <div id="missionsModal" style="position:fixed;inset:0;background:rgba(8,12,14,0.74);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:32;padding:16px;">
+    <div class="shopCard">
+      <div class="shopHeader">
+        <h3>Missões da Serra</h3>
+        <button id="closeMissions" class="closeBtn" type="button">Fechar</button>
+      </div>
+      <div class="shopSub">Complete objetivos de exploração para liberar equipamentos e bônus sem depender só de energia.</div>
+      <div id="missionsList"></div>
+    </div>
+  </div>
+
+  <div id="shopModal">
+    <div class="shopCard">
+      <div class="shopHeader">
+        <h3>Oficina de Campo</h3>
+        <button id="closeShop" class="closeBtn">Fechar</button>
+      </div>
+      <div class="shopSub">
+        Energia disponível: <strong id="shopEnergy" style="color:var(--cyan)">0</strong> ⚡.
+        Ajuste o preset gráfico, equipamentos e confira as 22 referências de arquitetura.
+      </div>
+      <div class="qualityBar" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+        <button class="qBtn active" id="tabEquip" type="button">Equipamentos</button>
+        <button class="qBtn" id="tabRefs" type="button">22 Repos GitHub</button>
+      </div>
+      
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <button class="qBtn" id="btnExportSave" type="button">Exportar Save</button>
+        <label class="qBtn" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin:0;">
+          Importar Save
+          <input id="inputImportSave" type="file" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+<span class="selLabel">Qualidade Gráfica</span>
+      <div class="qualityBar">
+        <button class="qBtn" data-q="low" type="button">Leve</button>
+        <button class="qBtn" data-q="medium" type="button">Médio</button>
+        <button class="qBtn" data-q="high" type="button">Alto</button>
+      </div>
+      <div id="shopList"></div>
+    </div>
+  </div>
+
+  <div id="diagBanner" style="display:none;position:fixed;bottom:140px;left:12px;right:12px;z-index:99;background:rgba(127,29,29,0.94);border:1px solid #fca5a5;color:#fff;padding:10px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-word;"></div>
+  <script>
+    window.__showDiag = function(msg) {
+      try {
+        var b = document.getElementById("diagBanner");
+        if (!b) return;
+        b.style.display = "block";
+        b.textContent = (b.textContent ? b.textContent + "\n" : "") + msg;
+      } catch (e) {}
+    };
+    window.addEventListener("error", function(ev) {
+      window.__showDiag("Erro JS: " + (ev.message || ev.type) + (ev.lineno ? " (linha " + ev.lineno + ")" : ""));
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      window.__showDiag("Promise rejeitada: " + (ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason)));
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';s.onerror=function(){var s2=document.createElement('script');s2.src='https://unpkg.com/three@0.128.0/build/three.min.js';s2.onerror=function(){window.__showDiag('Falha ao carregar Three.js r128 em todos os CDNs.');};document.head.appendChild(s2);};document.head.appendChild(s);"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
