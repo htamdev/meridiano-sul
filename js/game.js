@@ -1,6 +1,6 @@
 /*
- * Rota da Serra — Código Proprietário
- * Copyright (c) 2026 Matheus da Cunha de Souza. Todos os direitos reservados.
+ * Meridiano Sul (Rota da Serra) — Código Proprietário
+ * Copyright (c) 2026 Matheus da Cunha de Souza (@htamdev). Todos os direitos reservados.
  * É proibida a cópia, redistribuição, modificação, venda ou monetização sem autorização expressa.
  */
 
@@ -428,10 +428,16 @@
         }
         playCurrent(force = false) {
           const st = this.current();
+          this.sfx.init();
+          if (this.sfx.ctx && this.sfx.ctx.state === "suspended") {
+            this.sfx.ctx.resume().catch(() => {});
+          }
           this.syncVolume();
           if (!this.enabled || !this.sfx.musicEnabled || !this.sfx.enabled) {
             this.audio.pause();
             this.stopSynth();
+            this.status = "Pausada";
+            renderRadioUI();
             return;
           }
           if (st.mode === "synth_chill" || !st.urls.length) {
@@ -1116,14 +1122,16 @@
       const showToast = (m) => { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600); };
 
       function syncQualityButtons() {
-        document.querySelectorAll(".qBtn").forEach(b => b.classList.toggle("active", b.dataset.q === save.quality));
+        document.querySelectorAll(".qBtn[data-q]").forEach(b => b.classList.toggle("active", b.dataset.q === save.quality));
       }
-      document.querySelectorAll(".qBtn").forEach(b => {
+      document.querySelectorAll(".qBtn[data-q]").forEach(b => {
         b.onclick = () => {
-          applyQualityPreset(b.dataset.q);
+          const q = b.dataset.q;
+          if (!QUALITY_PRESETS[q]) return;
+          applyQualityPreset(q);
           syncQualityButtons();
           updateChunks(player.x, player.z);
-          showToast(`Gráfico: ${QUALITY_PRESETS[b.dataset.q].label}`);
+          showToast(`Gráfico: ${QUALITY_PRESETS[q].label}`);
         };
       });
 
@@ -1190,8 +1198,22 @@
           row.appendChild(btn); missionsListEl.appendChild(row);
         });
       }
-      document.getElementById("btnMissions").onclick = () => { renderMissions(); missionsModal.classList.add("open"); };
-      document.getElementById("closeMissions").onclick = () => missionsModal.classList.remove("open");
+      const btnMissionsEl = document.getElementById("btnMissions");
+      if (btnMissionsEl && missionsModal) {
+        btnMissionsEl.onclick = () => {
+          if (typeof drawer !== "undefined" && drawer) drawer.style.display = "none";
+          renderMissions();
+          missionsModal.style.display = "flex";
+          missionsModal.classList.add("open");
+        };
+      }
+      const closeMissionsEl = document.getElementById("closeMissions");
+      if (closeMissionsEl && missionsModal) {
+        closeMissionsEl.onclick = () => {
+          missionsModal.classList.remove("open");
+          missionsModal.style.display = "none";
+        };
+      }
 
       document.getElementById("btnUpgrade").onclick = () => { refreshUI(); shopModal.classList.add("open"); };
       document.getElementById("closeShop").onclick = () => shopModal.classList.remove("open");
@@ -1282,7 +1304,7 @@
         radioStationListEl.innerHTML = "";
         RADIO_STATIONS.forEach((st, idx) => {
           const row = document.createElement("div"); row.className = "upgRow";
-          const active = idx === lofiRadio.stationIdx;
+          const active = idx === lofiRadio.stationIdx && lofiRadio.enabled && sfx.musicEnabled && sfx.enabled;
           row.innerHTML = `<div class="upgInfo"><strong>${st.name}${active ? " • " + lofiRadio.status : ""}</strong><span>${st.style} · <a href="${st.page}" target="_blank" rel="noopener" style="color:var(--cyan);">Abrir site</a></span></div>`;
           const btn = document.createElement("button"); btn.className = active ? "buyBtn secondary" : "buyBtn";
           btn.textContent = active ? "OUVINDO" : "SINTONIZAR";
