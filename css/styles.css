@@ -1,6 +1,6 @@
 /*
- * Rota da Serra — Código Proprietário
- * Copyright (c) 2026 Matheus da Cunha de Souza. Todos os direitos reservados.
+ * Meridiano Sul (Rota da Serra) — Código Proprietário
+ * Copyright (c) 2026 Matheus da Cunha de Souza (@htamdev). Todos os direitos reservados.
  * É proibida a cópia, redistribuição, modificação, venda ou monetização sem autorização expressa.
  */
 
@@ -253,3 +253,4 @@
       border: 1px solid var(--line); padding: 5px 10px; border-radius: 2px;
       font-family: 'JetBrains Mono', monospace; font-size: 10px;
     }
+#missionsModal.open, #eqModal.open, #radioModal.open { display: flex !important; }
