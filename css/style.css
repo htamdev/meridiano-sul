@@ -1,0 +1,255 @@
+/*
+ * Rota da Serra — Código Proprietário
+ * Copyright (c) 2026 Matheus da Cunha de Souza. Todos os direitos reservados.
+ * É proibida a cópia, redistribuição, modificação, venda ou monetização sem autorização expressa.
+ */
+
+:root {
+      --ink: #f3efe6;
+      --muted: rgba(243, 239, 230, 0.65);
+      --glass: rgba(12, 17, 20, 0.64);
+      --line: rgba(243, 239, 230, 0.16);
+      --amber: #eab308;
+      --cyan: #5eead4;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #101619;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      color: var(--ink); touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #startScreen {
+      position: fixed; inset: 0; z-index: 50;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(10,15,18,0.18) 0%, rgba(10,15,18,0.0) 48%, rgba(10,15,18,0.58) 100%);
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .startTop {
+      position: fixed; top: 14px; left: 16px; max-width: 340px;
+      background: rgba(12, 17, 20, 0.72); border: 1px solid var(--line);
+      border-radius: 6px; padding: 10px 14px; backdrop-filter: blur(12px);
+      pointer-events: auto;
+    }
+    .startTop h1 { font-size: clamp(26px, 5vw, 36px) !important; margin: 2px 0 3px !important; }
+    .startTop p { font-size: 11.5px !important; line-height: 1.35 !important; }
+    .startBottom {
+      pointer-events: auto;
+      max-height: 62vh; overflow-y: auto;
+      padding: 14px !important;
+    }
+    #startScreen.compact .startBody { display: none; }
+    #startScreen.compact .startBottom { width: auto; max-width: 320px; padding: 10px 14px !important; }
+    #startScreen.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+    body.menu-open #hud,
+    body.menu-open #compass,
+    body.menu-open #beaconTag,
+    body.menu-open #joyBase,
+    body.menu-open #actions { opacity: 0; pointer-events: none; }
+    #hud, #compass, #joyBase, #actions { transition: opacity 0.25s ease; }
+    .startTop .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber);
+    }
+    .startTop h1 {
+      margin: 4px 0 6px; font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400; font-size: clamp(38px, 7vw, 56px); line-height: 0.95;
+    }
+    .startTop p {
+      margin: 0; max-width: 440px; font-size: 13px; color: var(--muted); line-height: 1.45;
+    }
+    .startBottom {
+      width: 100%; max-width: 460px; align-self: center;
+      background: rgba(12, 17, 20, 0.78);
+      border: 1px solid var(--line); border-radius: 6px;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      padding: 18px;
+    }
+    .selLabel {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+      margin-bottom: 10px; display: block;
+    }
+    .genderGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .genderBtn {
+      cursor: pointer; background: rgba(243, 239, 230, 0.04);
+      border: 1px solid var(--line); border-radius: 4px; padding: 12px 10px;
+      color: var(--ink); text-align: left; transition: all 0.2s;
+    }
+    .genderBtn strong { display: block; font-size: 14px; font-weight: 600; }
+    .genderBtn span { font-size: 11px; color: var(--muted); }
+    .genderBtn.selected { border-color: var(--amber); background: rgba(234, 179, 8, 0.14); }
+    .genderBtn.selected strong { color: #fde047; }
+    #btnStartGame {
+      width: 100%; cursor: pointer; background: var(--amber); color: #101619;
+      border: none; border-radius: 4px; padding: 13px 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    #btnStartGame:active { transform: translateY(1px); }
+
+    #hud {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 6px; pointer-events: none; z-index: 10; flex-wrap: wrap;
+    }
+    .telemetry {
+      display: flex; align-items: stretch; flex-shrink: 1; min-width: 0;
+      background: var(--glass); border: 1px solid var(--line);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-radius: 4px; overflow: hidden;
+    }
+    .metric {
+      padding: 5px 7px; border-right: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 1px; min-width: 0;
+    }
+    .metric:last-child { border-right: none; }
+    .metric label {
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    }
+    .metric span {
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      font-weight: 600; color: var(--amber); font-variant-numeric: tabular-nums;
+    }
+    .metric span.cyan { color: var(--cyan); }
+    @media (max-width: 540px) {
+      .metric:last-child { display: none; }
+      .metric { padding: 4px 6px; }
+      .metric label { font-size: 8px; letter-spacing: 0.08em; }
+      .metric span { font-size: 11.5px; }
+      .cmdBtn { padding: 6px 7px; font-size: 9px; letter-spacing: 0.05em; }
+    }
+    .metric span.editorial {
+      font-family: 'Instrument Serif', Georgia, serif; font-style: italic;
+      font-size: 15px; font-weight: 400; color: var(--ink); white-space: nowrap;
+    }
+
+    #topActions { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .cmdBtn {
+      cursor: pointer; background: var(--glass); border: 1px solid var(--line);
+      color: var(--ink); padding: 8px 10px; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; backdrop-filter: blur(12px);
+    }
+    .cmdBtn:active { transform: translateY(1px); }
+    #btnUpgrade { border-color: rgba(234, 179, 8, 0.55); color: #fde047; }
+
+    #compass {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: var(--glass); border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 5px 14px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      letter-spacing: 0.08em; display: flex; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 10; backdrop-filter: blur(10px); white-space: nowrap;
+    }
+    #compassArrow { color: var(--amber); font-weight: 600; display: inline-block; }
+
+    #beaconTag {
+      position: fixed; top: 64px; left: 16px;
+      background: rgba(13, 148, 136, 0.35); border: 1px solid rgba(94, 234, 212, 0.55);
+      color: var(--cyan); padding: 5px 10px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; display: none;
+      pointer-events: none; z-index: 10;
+    }
+    #beaconTag.show { display: block; }
+
+    #toast {
+      position: fixed; top: 104px; left: 50%; transform: translateX(-50%);
+      background: rgba(12, 17, 20, 0.92); border: 1px solid rgba(234, 179, 8, 0.5);
+      padding: 7px 16px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em;
+      opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 15; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+
+    #lookZone { position: fixed; inset: 0; z-index: 2; }
+
+    #joyBase {
+      position: fixed; left: 22px; bottom: 22px; width: 114px; height: 114px;
+      border-radius: 50%; background: rgba(12, 17, 20, 0.38);
+      border: 1px solid rgba(243, 239, 230, 0.28); z-index: 12; touch-action: none;
+    }
+    #joyKnob {
+      position: absolute; left: 50%; top: 50%; width: 44px; height: 44px;
+      margin-left: -22px; margin-top: -22px; border-radius: 50%; background: var(--ink);
+      box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.25); pointer-events: none;
+    }
+
+    #actions {
+      position: fixed; right: 18px; bottom: 20px;
+      display: grid; grid-template-columns: repeat(2, 66px); gap: 10px;
+      z-index: 12; align-items: end;
+    }
+    .actBtn {
+      width: 66px; height: 66px; border-radius: 50%;
+      border: 1px solid rgba(243, 239, 230, 0.28); background: var(--glass);
+      color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+      font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(10px); cursor: pointer; touch-action: none;
+      text-align: center; line-height: 1.15;
+    }
+    .actBtn:active { transform: scale(0.94); }
+    #btnVehicle.active { border-color: var(--cyan); color: var(--cyan); }
+    #btnGlide { display: none; border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+    #btnGlide.unlocked { display: flex; }
+    #btnInteract {
+      background: var(--amber); color: #101619; border-color: var(--amber);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #btnInteract.visible { opacity: 1; pointer-events: auto; }
+
+    #shopModal {
+      position: fixed; inset: 0; background: rgba(8, 12, 14, 0.72);
+      backdrop-filter: blur(6px); display: none; align-items: center;
+      justify-content: center; z-index: 30; padding: 16px;
+    }
+    #shopModal.open { display: flex; }
+    .shopCard {
+      width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto;
+      background: #11181c; border: 1px solid var(--line); border-radius: 4px; padding: 18px;
+    }
+    .shopHeader {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
+    }
+    .shopHeader h3 {
+      margin: 0; font-family: 'Instrument Serif', Georgia, serif;
+      font-weight: 400; font-size: 24px; color: var(--ink);
+    }
+    .shopSub { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.45; }
+    .qualityBar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .qBtn {
+      cursor: pointer; padding: 8px; border-radius: 2px;
+      border: 1px solid var(--line); background: rgba(243,239,230,0.04);
+      color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .qBtn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(94, 234, 212, 0.12); }
+    .upgRow {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid rgba(243, 239, 230, 0.1); padding: 10px 12px;
+      margin-bottom: 8px; gap: 10px; border-radius: 2px;
+    }
+    .upgInfo strong { display: block; font-size: 13px; font-weight: 600; }
+    .upgInfo span { font-size: 11px; color: var(--muted); }
+    .buyBtn {
+      cursor: pointer; border: 1px solid var(--amber); background: var(--amber);
+      color: #101619; padding: 7px 11px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; white-space: nowrap;
+    }
+    .buyBtn.secondary { background: transparent; color: var(--cyan); border-color: var(--cyan); }
+    .buyBtn:disabled { background: transparent; border-color: rgba(243,239,230,0.16); color: var(--muted); cursor: not-allowed; }
+    .closeBtn {
+      cursor: pointer; background: transparent; color: var(--ink);
+      border: 1px solid var(--line); padding: 5px 10px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    }
